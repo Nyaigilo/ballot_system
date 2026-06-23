@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Edit Candidate{% endblock %}
+{% block content %}
+<div class="page-title">Edit Candidate</div>
+<div class="page-sub">Update candidate details for {{ candidate.name }}.</div>
+
+<div style="max-width:600px;">
+  <div class="card">
+    <div class="card-title">Edit Details</div>
+    <form method="POST" enctype="multipart/form-data">
+
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" name="name" value="{{ candidate.name }}" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Department</label>
+          <input type="text" name="department" value="{{ candidate.department }}">
+        </div>
+        <div class="form-group">
+          <label>Year of Study</label>
+          <input type="text" name="year" value="{{ candidate.year }}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Campaign Motto</label>
+        <input type="text" name="motto" value="{{ candidate.motto }}">
+      </div>
+
+      <div class="form-group">
+        <label>Candidate Photo</label>
+        {% if candidate.photo %}
+        <div style="margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+          <img src="{{ url_for('static', filename='uploads/' + candidate.photo) }}"
+               style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #1a3a6b;">
+          <span style="font-size:12px;color:#888;">Current photo — upload a new one to replace</span>
+        </div>
+        {% endif %}
+        <input type="file" name="photo" accept="image/*">
+      </div>
+
+      {% if position and position.requires_running_mate and candidate.running_mate %}
+      <div style="background:#f0f4ff;border:1.5px dashed #1a3a6b;border-radius:8px;padding:16px;margin-top:8px;">
+        <div style="font-size:13px;font-weight:700;color:#1a3a6b;margin-bottom:12px;">🤝 Running Mate Details</div>
+
+        <div class="form-group">
+          <label>Running Mate Full Name</label>
+          <input type="text" name="rm_name" value="{{ candidate.running_mate.name }}">
+        </div>
+
+        <div class="form-group">
+          <label>Running Mate Department</label>
+          <input type="text" name="rm_department" value="{{ candidate.running_mate.department }}">
+        </div>
+
+        <div class="form-group">
+          <label>Running Mate Photo</label>
+          {% if candidate.running_mate.photo %}
+          <div style="margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+            <img src="{{ url_for('static', filename='uploads/' + candidate.running_mate.photo) }}"
+                 style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #1a3a6b;">
+            <span style="font-size:12px;color:#888;">Current photo — upload a new one to replace</span>
+          </div>
+          {% endif %}
+          <input type="file" name="rm_photo" accept="image/*">
+        </div>
+      </div>
+      {% endif %}
+
+      <div style="display:flex;gap:12px;margin-top:20px;">
+        <button type="submit" class="btn btn-success">💾 Save Changes</button>
+        <a href="{{ url_for('candidates') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

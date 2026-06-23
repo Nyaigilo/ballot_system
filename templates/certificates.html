@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Certificates{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+  <div>
+    <div class="page-title">Election Certificates</div>
+    <div class="page-sub">Issue certificates to winning candidates.</div>
+  </div>
+  {% if cert_list %}
+  <button class="btn btn-success" onclick="window.print()">🖨 Print All Certificates</button>
+  {% endif %}
+</div>
+
+{% if cert_list %}
+<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; margin-bottom:24px;">
+  {% for item in cert_list %}
+  <div class="card" style="text-align:center; padding:20px;">
+    {% if item.candidate.photo %}
+      <img src="{{ url_for('static', filename='uploads/' + item.candidate.photo) }}"
+           style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #1a3a6b;margin-bottom:10px;">
+    {% else %}
+      <div style="width:72px;height:72px;border-radius:50%;background:#1a3a6b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;margin:0 auto 10px;">
+        {{ item.candidate.name[0] }}
+      </div>
+    {% endif %}
+    <div style="font-size:15px;font-weight:700;color:#1a1a2e;">{{ item.candidate.name }}</div>
+    <div style="font-size:12px;color:#888;margin-top:3px;">{{ item.position.name }}</div>
+    {% if item.candidate.department %}
+    <div style="font-size:12px;color:#aaa;margin-top:2px;">{{ item.candidate.department }}</div>
+    {% endif %}
+    <div style="margin-top:14px; display:flex; gap:8px; justify-content:center;">
+      <a href="{{ url_for('certificate', candidate_id=item.candidate.id) }}"
+         class="btn btn-primary" target="_blank">🎓 View Certificate</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align:center;padding:48px;">
+  <div style="font-size:48px;margin-bottom:12px;">🏆</div>
+  <div style="font-size:15px;color:#888;">No winners selected yet.</div>
+  <a href="{{ url_for('winners') }}" class="btn btn-primary" style="margin-top:16px;">Select Winners</a>
+</div>
+{% endif %}
+{% endblock %}

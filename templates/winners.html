@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Select Winners{% endblock %}
+{% block content %}
+<div class="page-title">Election Winners</div>
+<div class="page-sub">Select the winning candidate for each position, then generate certificates.</div>
+
+<form method="POST">
+  {% for item in grouped %}
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">
+      {{ item.position.name }}
+      {% if item.winner_id %}<span class="badge badge-green" style="margin-left:8px;">✓ Winner Set</span>{% endif %}
+    </div>
+
+    {% if item.candidates %}
+      {% for c in item.candidates %}
+      <label style="display:flex; align-items:center; gap:14px; padding:12px 14px; border:2px solid {{ '#1a7a3a' if item.winner_id == c.id else '#e2e6ea' }}; border-radius:8px; margin-bottom:8px; cursor:pointer; background:{{ '#f0fff4' if item.winner_id == c.id else '#fafbfc' }}; transition:all .15s;">
+        <input type="radio" name="winner_{{ item.position.id }}" value="{{ c.id }}"
+               {{ 'checked' if item.winner_id == c.id }}
+               style="accent-color:#1a7a3a; width:18px; height:18px; flex-shrink:0;">
+
+        {% if c.photo %}
+          <img src="{{ url_for('static', filename='uploads/' + c.photo) }}"
+               style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #1a3a6b;flex-shrink:0;">
+        {% else %}
+          <div style="width:50px;height:50px;border-radius:50%;background:#1a3a6b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;">
+            {{ c.name[0] }}
+          </div>
+        {% endif %}
+
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:700;color:#1a1a2e;">{{ c.name }}</div>
+          <div style="font-size:12px;color:#888; margin-top:2px;">
+            {% if c.department %}{{ c.department }}{% endif %}{% if c.year %} · {{ c.year }}{% endif %}
+          </div>
+          {% if c.running_mate %}
+          <div style="font-size:12px;color:#1a3a6b;margin-top:4px;">🤝 Running Mate: <strong>{{ c.running_mate.name }}</strong></div>
+          {% endif %}
+        </div>
+
+        {% if item.winner_id == c.id %}
+        <span style="font-size:20px;">🏆</span>
+        {% endif %}
+      </label>
+      {% endfor %}
+    {% else %}
+      <div class="empty">No candidates registered for this position.</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  {% if grouped %}
+  <div style="display:flex; gap:12px; margin-top:8px;">
+    <button type="submit" class="btn btn-success">💾 Save Winners</button>
+    <a href="{{ url_for('certificates') }}" class="btn btn-primary">🎓 Generate Certificates →</a>
+  </div>
+  {% else %}
+  <div class="empty">No positions found. <a href="{{ url_for('positions') }}">Add positions first.</a></div>
+  {% endif %}
+</form>
+{% endblock %}

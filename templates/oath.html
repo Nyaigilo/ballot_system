@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% block title %}Oath of Office{% endblock %}
+{% block content %}
+
+<style>
+@media print {
+  .no-print { display:none !important; }
+  body { background:#fff; }
+  .container { margin:0; padding:0; max-width:100%; }
+  .oath-page { page-break-after:always; border:none !important; box-shadow:none !important; }
+  .oath-page:last-child { page-break-after:auto; }
+  @page { size:A4 portrait; margin:15mm; }
+}
+.pos-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+.pos-tab { padding:9px 20px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; border:1.5px solid #1a3a6b; color:#1a3a6b; background:#fff; text-decoration:none; transition:all .15s; }
+.pos-tab:hover { background:#e8f0fe; }
+.pos-tab.active { background:#1a3a6b; color:#fff; }
+.oath-page { background:#fff; border:1px solid #ddd; border-radius:8px; margin:0 auto 32px; max-width:700px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.08); }
+.oath-header { padding:18px 32px 12px; border-bottom:3px solid #1a3a6b; }
+.oath-logos { display:flex; align-items:center; justify-content:space-between; }
+.oath-logos img { height:62px; width:62px; object-fit:contain; }
+.oath-htext { text-align:center; flex:1; padding:0 12px; }
+.oh-ministry { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#555; }
+.oh-dept { font-size:8.5px; color:#777; margin:1px 0; }
+.oh-school { font-size:13px; font-weight:700; color:#1a3a6b; text-transform:uppercase; letter-spacing:.8px; margin:3px 0; }
+.oh-contacts { font-size:8px; color:#888; }
+.oh-stripe { height:4px; background:repeating-linear-gradient(90deg,#1a3a6b 0 18px,#c9a84c 18px 36px); margin-top:10px; border-radius:2px; }
+.oath-body { padding:24px 40px; }
+.oath-title { font-size:17px; font-weight:700; color:#1a3a6b; text-align:center; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:4px; }
+.oath-subtitle { font-size:11px; color:#c9a84c; text-align:center; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:6px; }
+.oath-position-label { font-size:13px; font-weight:700; color:#1a3a6b; text-align:center; background:#f0f4ff; border:1.5px solid #1a3a6b; border-radius:6px; padding:6px 20px; display:inline-block; margin:0 auto 18px; }
+.oath-center { text-align:center; }
+.oath-candidate { display:flex; align-items:center; gap:14px; background:#f0f4ff; border:1.5px solid #1a3a6b; border-radius:8px; padding:12px 16px; margin-bottom:20px; }
+.oath-photo { width:56px; height:56px; border-radius:50%; object-fit:cover; border:2px solid #1a3a6b; flex-shrink:0; }
+.oath-photo-ph { width:56px; height:56px; border-radius:50%; background:#1a3a6b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; flex-shrink:0; }
+.oath-cname { font-size:15px; font-weight:700; color:#1a1a2e; }
+.oath-cdetail { font-size:11px; color:#888; margin-top:2px; }
+.oath-text-box { border:2px solid #1a3a6b; border-radius:8px; padding:20px 24px; margin-bottom:20px; background:#fffbf0; position:relative; }
+.oath-text-box::before { content:'"'; font-size:60px; color:#c9a84c; opacity:.3; position:absolute; top:-10px; left:10px; font-family:Georgia,serif; line-height:1; }
+.oath-text { font-size:13px; color:#1a1a2e; line-height:2; text-align:justify; font-style:italic; }
+.oath-text .blank { border-bottom:1.5px solid #1a3a6b; display:inline-block; min-width:160px; font-style:normal; font-weight:700; color:#1a3a6b; vertical-align:bottom; }
+.oath-sig-section { margin-top:20px; }
+.oath-sig-title { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#888; margin-bottom:14px; }
+.oath-sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:16px; }
+.osig-label { font-size:9px; text-transform:uppercase; letter-spacing:.8px; color:#aaa; margin-bottom:3px; }
+.osig-line { border-bottom:1.5px solid #1a3a6b; height:24px; margin-bottom:4px; }
+.osig-name { font-size:9px; color:#888; text-align:center; }
+.oath-bible { display:flex; align-items:center; gap:10px; background:#f8f9fa; border-radius:6px; padding:10px 14px; margin-bottom:16px; font-size:11px; color:#555; }
+.oath-bible-icon { font-size:22px; }
+.seal-row { display:flex; justify-content:space-between; align-items:flex-end; }
+.seal-box { width:80px; height:80px; border:1.5px dashed #ccc; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; color:#ccc; text-align:center; }
+.oath-footer { background:#f8f9fa; border-top:1px solid #e0e0e0; padding:8px 36px; text-align:center; }
+.oath-ref { font-size:8px; color:#aaa; letter-spacing:1px; }
+.rm-divider { border:none; border-top:2px dashed #c9a84c; margin:28px 0; }
+.rm-badge { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#fff; background:#c9a84c; padding:3px 14px; border-radius:20px; display:inline-block; margin-bottom:10px; }
+</style>
+
+<div class="no-print" style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+  <div>
+    <div class="page-title">Oath of Office Forms</div>
+    <div class="page-sub">Oath of office for each elected position.</div>
+  </div>
+  {% if cert_list %}
+  <button class="btn btn-success" onclick="window.print()">🖨 Print All Oaths</button>
+  {% endif %}
+</div>
+
+{% if positions %}
+<div class="pos-tabs no-print">
+  <a href="{{ url_for('oath') }}" class="pos-tab {{ 'active' if not selected_pos_id }}">All Positions</a>
+  {% for p in positions %}
+  <a href="{{ url_for('oath', position_id=p.id) }}" class="pos-tab {{ 'active' if selected_pos_id == p.id }}">{{ p.name }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if cert_list %}
+  {% for item in cert_list %}
+  <div class="oath-page">
+    <div class="oath-header">
+      <div class="oath-logos">
+        <img src="{{ url_for('static', filename='kenya_logo.png') }}" alt="Kenya">
+        <div class="oath-htext">
+          <div class="oh-ministry">Ministry of Education</div>
+          <div class="oh-dept">State Department of Technical and Vocational Training</div>
+          <div class="oh-school">Suba South Technical and Vocational College</div>
+          <div class="oh-contacts">P.O Box 4-40307 Magunga – Kenya &nbsp;|&nbsp; subasouthtvc@gmail.com</div>
+        </div>
+        <img src="{{ url_for('static', filename='school_logo.jpeg') }}" alt="School">
+      </div>
+      <div class="oh-stripe"></div>
+    </div>
+
+    <div class="oath-body">
+      <div class="oath-title">Oath of Office</div>
+      <div class="oath-subtitle">Student Leadership — Academic Year {{ year }}/{{ year + 1 }}</div>
+      <div class="oath-center">
+        <div class="oath-position-label">{{ item.position.name }}</div>
+      </div>
+
+      <div class="oath-candidate">
+        {% if item.candidate.photo %}
+          <img src="{{ url_for('static', filename='uploads/' + item.candidate.photo) }}" class="oath-photo">
+        {% else %}
+          <div class="oath-photo-ph">{{ item.candidate.name[0] }}</div>
+        {% endif %}
+        <div>
+          <div class="oath-cname">{{ item.candidate.name }}</div>
+          <div class="oath-cdetail">
+            {{ item.position.name }}
+            {% if item.candidate.department %} &nbsp;·&nbsp; {{ item.candidate.department }}{% endif %}
+            {% if item.candidate.year %} &nbsp;·&nbsp; {{ item.candidate.year }}{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="oath-bible">
+        <div class="oath-bible-icon">📖</div>
+        <div>The candidate shall place their right hand on the Holy Bible / Quran and repeat the following oath:</div>
+      </div>
+
+      <div class="oath-text-box">
+        <div class="oath-text">
+          I, <span class="blank">{{ item.candidate.name }}</span>, having been duly elected to the position of
+          <span class="blank">{{ item.position.name }}</span> of Suba South Technical and Vocational College
+          Student Council for the Academic Year <span class="blank">{{ year }}/{{ year + 1 }}</span>,
+          do solemnly swear / affirm that I will faithfully and diligently discharge the duties and
+          responsibilities of my office; that I will uphold the Constitution of the Student Council,
+          the rules and regulations of the institution, and the laws of the Republic of Kenya;
+          that I will serve all students without fear, favour or prejudice; that I will protect the
+          interests and welfare of all trainees; and that I will at all times conduct myself with
+          integrity, dignity and honour befitting the office I hold.
+          <br><br>
+          <strong>So help me God.</strong>
+        </div>
+      </div>
+
+      <div class="oath-sig-section">
+        <div class="oath-sig-title">Administered &amp; Witnessed On This Day</div>
+        <div class="oath-sig-grid">
+          <div>
+            <div class="osig-label">Elected Official Signature</div>
+            <div class="osig-line"></div>
+            <div class="osig-name">{{ item.candidate.name }}</div>
+          </div>
+          <div>
+            <div class="osig-label">Date of Swearing In</div>
+            <div class="osig-line"></div>
+            <div class="osig-name">Date</div>
+          </div>
+          <div>
+            <div class="osig-label">Administered By (Principal)</div>
+            <div class="osig-line"></div>
+            <div class="osig-name">The Principal — Suba South TVC</div>
+          </div>
+          <div>
+            <div class="osig-label">Witnessed By (Dean of Trainees)</div>
+            <div class="osig-line"></div>
+            <div class="osig-name">Dean of Trainees — Suba South TVC</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="seal-row">
+        <div>
+          <div style="font-size:9px;color:#aaa;margin-bottom:3px;">Place of Swearing In</div>
+          <div style="border-bottom:1px solid #bbb;width:220px;height:20px;"></div>
+          <div style="font-size:9px;color:#aaa;margin-top:6px;">Suba South Technical and Vocational College</div>
+        </div>
+        <div class="seal-box">OFFICIAL<br>STAMP</div>
+      </div>
+
+      {% if item.candidate.running_mate %}
+      <hr class="rm-divider">
+      <div class="oath-center" style="margin-bottom:12px;">
+        <div class="rm-badge">Running Mate Oath</div>
+      </div>
+
+      <div class="oath-candidate">
+        {% if item.candidate.running_mate.photo %}
+          <img src="{{ url_for('static', filename='uploads/' + item.candidate.running_mate.photo) }}" class="oath-photo">
+        {% else %}
+          <div class="oath-photo-ph">{{ item.candidate.running_mate.name[0] }}</div>
+        {% endif %}
+        <div>
+          <div class="oath-cname">{{ item.candidate.running_mate.name }}</div>
+          <div class="oath-cdetail">
+            Deputy {{ item.position.name }}
+            {% if item.candidate.running_mate.department %} &nbsp;·&nbsp; {{ item.candidate.running_mate.department }}{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="oath-text-box">
+        <div class="oath-text">
+          I, <span class="blank">{{ item.candidate.running_mate.name }}</span>, having been duly elected to the position of
+          <span class="blank">Deputy {{ item.position.name }}</span> of Suba South Technical and Vocational College
+          Student Council for the Academic Year <span class="blank">{{ year }}/{{ year + 1 }}</span>,
+          do solemnly swear / affirm that I will faithfully and diligently discharge the duties and
+          responsibilities of my office; that I will uphold the Constitution of the Student Council,
+          the rules and regulations of the institution, and the laws of the Republic of Kenya;
+          and that I will at all times conduct myself with integrity, dignity and honour.
+          <br><br>
+          <strong>So help me God.</strong>
+        </div>
+      </div>
+
+      <div class="oath-sig-grid">
+        <div>
+          <div class="osig-label">Running Mate Signature</div>
+          <div class="osig-line"></div>
+          <div class="osig-name">{{ item.candidate.running_mate.name }}</div>
+        </div>
+        <div>
+          <div class="osig-label">Date of Swearing In</div>
+          <div class="osig-line"></div>
+          <div class="osig-name">Date</div>
+        </div>
+        <div>
+          <div class="osig-label">Administered By (Principal)</div>
+          <div class="osig-line"></div>
+          <div class="osig-name">The Principal — Suba South TVC</div>
+        </div>
+        <div>
+          <div class="osig-label">Witnessed By (Dean of Trainees)</div>
+          <div class="osig-line"></div>
+          <div class="osig-name">Dean of Trainees — Suba South TVC</div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+    <div class="oath-footer">
+      <div class="oath-ref">REF: SSTVC/DOT/OATH/{{ year }} &nbsp;·&nbsp; Issued under the authority of Suba South Technical and Vocational College</div>
+    </div>
+  </div>
+  {% endfor %}
+
+{% else %}
+<div class="card" style="text-align:center;padding:48px;">
+  <div style="font-size:48px;margin-bottom:12px;">✋</div>
+  <div style="font-size:15px;color:#888;">No winners selected yet.</div>
+  <a href="{{ url_for('winners') }}" class="btn btn-primary" style="margin-top:16px;">Select Winners First</a>
+</div>
+{% endif %}
+
+{% endblock %}

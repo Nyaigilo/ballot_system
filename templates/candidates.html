@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}Candidates{% endblock %}
+{% block content %}
+<div class="page-title">Candidates</div>
+<div class="page-sub">Register candidates for each election position.</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start;">
+
+  <!-- ADD FORM -->
+  <div class="card">
+    <div class="card-title">Register Candidate</div>
+    <form method="POST" enctype="multipart/form-data" id="candidateForm">
+
+      <div class="form-group">
+        <label for="position_id">Election Position *</label>
+        <select name="position_id" id="position_id" required onchange="checkRunningMate(this)">
+          <option value="">— Select position —</option>
+          {% for p in positions %}
+          <option value="{{ p.id }}" data-rm="{{ 'true' if p.requires_running_mate else 'false' }}">
+            {{ p.name }}{% if p.requires_running_mate %} (Running Mate Required){% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="name">Full Name *</label>
+        <input type="text" id="name" name="name" placeholder="e.g. OTIENO, John Odhiambo" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="department">Department</label>
+          <input type="text" id="department" name="department" placeholder="e.g. ICT">
+        </div>
+        <div class="form-group">
+          <label for="year">Year of Study</label>
+          <input type="text" id="year" name="year" placeholder="e.g. Year 2">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="motto">Campaign Motto / Slogan</label>
+        <input type="text" id="motto" name="motto" placeholder="e.g. Serve with integrity">
+      </div>
+
+      <div class="form-group">
+        <label for="photo">Candidate Photo</label>
+        <input type="file" id="photo" name="photo" accept="image/*">
+      </div>
+
+      <!-- RUNNING MATE SECTION -->
+      <div class="running-mate-box" id="rmBox">
+        <div class="rm-title">🤝 Running Mate Details</div>
+
+        <div class="form-group">
+          <label for="rm_name">Running Mate Full Name *</label>
+          <input type="text" id="rm_name" name="rm_name" placeholder="e.g. AUMA, Grace Anyango">
+        </div>
+
+        <div class="form-group">
+          <label for="rm_department">Running Mate Department</label>
+          <input type="text" id="rm_department" name="rm_department" placeholder="e.g. Business Management">
+        </div>
+
+        <div class="form-group">
+          <label for="rm_photo">Running Mate Photo</label>
+          <input type="file" id="rm_photo" name="rm_photo" accept="image/*">
+        </div>
+      </div>
+
+      <div style="margin-top:20px;">
+        <button type="submit" class="btn btn-primary">Register Candidate</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- CANDIDATE LIST -->
+  <div class="card">
+    <div class="card-title">Registered Candidates ({{ candidates|length }})</div>
+    {% if candidates %}
+    {% for c in candidates %}
+      {% set pos = positions|selectattr('id','equalto',c.position_id)|first %}
+      <div style="display:flex; gap:12px; padding:12px; border:1px solid #e8ecf0; border-radius:8px; margin-bottom:10px;">
+
+        <!-- Photo -->
+        <div style="flex-shrink:0;">
+          {% if c.photo %}
+            <img src="{{ url_for('static', filename='uploads/' + c.photo) }}"
+                 style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #1a3a6b;">
+          {% else %}
+            <div style="width:54px;height:54px;border-radius:50%;background:#1a3a6b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;">
+              {{ c.name[0] }}
+            </div>
+          {% endif %}
+        </div>
+
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:14px;font-weight:700;color:#1a1a2e;">{{ c.name }}</div>
+          <div style="font-size:12px;color:#666; margin-top:2px;">
+            {% if pos %}{{ pos.name }}{% endif %}
+            {% if c.department %} · {{ c.department }}{% endif %}
+            {% if c.year %} · {{ c.year }}{% endif %}
+          </div>
+          {% if c.motto %}
+            <div style="font-size:12px;color:#888;font-style:italic;margin-top:3px;">"{{ c.motto }}"</div>
+          {% endif %}
+
+          <!-- Running mate -->
+          {% if c.running_mate %}
+          <div style="margin-top:8px;padding:7px 10px;background:#f0f4ff;border-radius:6px;display:flex;align-items:center;gap:8px;">
+            {% if c.running_mate.photo %}
+              <img src="{{ url_for('static', filename='uploads/' + c.running_mate.photo) }}"
+                   style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #1a3a6b;">
+            {% else %}
+              <div style="width:28px;height:28px;border-radius:50%;background:#1a3a6b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">
+                {{ c.running_mate.name[0] }}
+              </div>
+            {% endif %}
+            <div>
+              <div style="font-size:12px;font-weight:600;color:#1a3a6b;">Running Mate: {{ c.running_mate.name }}</div>
+              {% if c.running_mate.department %}<div style="font-size:11px;color:#888;">{{ c.running_mate.department }}</div>{% endif %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div>
+          <a href="{{ url_for('delete_candidate', cid=c.id) }}"
+             class="btn btn-danger"
+             onclick="return confirm('Remove this candidate?')">✕</a>
+        </div>
+      </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty">No candidates registered yet.</div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+// Position data for running mate check
+const posData = {
+  {% for p in positions %}
+  "{{ p.id }}": {{ 'true' if p.requires_running_mate else 'false' }}{% if not loop.last %},{% endif %}
+  {% endfor %}
+};
+
+function checkRunningMate(sel) {
+  const rmBox = document.getElementById('rmBox');
+  const val = sel.value;
+  if (val && posData[val]) {
+    rmBox.style.display = 'block';
+    document.getElementById('rm_name').setAttribute('required', 'required');
+  } else {
+    rmBox.style.display = 'none';
+    document.getElementById('rm_name').removeAttribute('required');
+  }
+}
+</script>
+{% endblock %}

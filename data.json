@@ -1,0 +1,21 @@
+{
+  "positions": [
+    {
+      "id": "69e017a6-8491-49d9-8d51-a5f52a7168e2",
+      "name": "secretary general",
+      "requires_running_mate": false
+    }
+  ],
+  "candidates": [
+    {
+      "id": "775172e5-99e6-4672-b45a-9bb1e863a26e",
+      "position_id": "69e017a6-8491-49d9-8d51-a5f52a7168e2",
+      "name": "nyagilo stanley",
+      "department": "ict",
+      "year": "year 1",
+      "motto": "superpower",
+      "photo": "",
+      "running_mate": null
+    }
+  ]
+}

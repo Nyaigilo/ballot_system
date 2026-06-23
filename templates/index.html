@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-title">Election Dashboard</div>
+<div class="page-sub">Suba South Technical & Vocational Training Centre — Student Leadership Elections</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-num">{{ positions|length }}</div>
+    <div class="stat-label">Election Positions</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ candidates|length }}</div>
+    <div class="stat-label">Total Candidates</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ candidates|selectattr('running_mate')|list|length }}</div>
+    <div class="stat-label">Running Mate Pairs</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Quick Actions</div>
+  <div style="display:flex; gap:12px; flex-wrap:wrap;">
+    <a href="{{ url_for('positions') }}" class="btn btn-primary">➕ Add Position</a>
+    <a href="{{ url_for('candidates') }}" class="btn btn-outline">👤 Add Candidate</a>
+    <a href="{{ url_for('ballot') }}" class="btn btn-success">🖨 Preview Ballot</a>
+  </div>
+</div>
+
+{% if positions %}
+<div class="card">
+  <div class="card-title">Current Positions & Candidates</div>
+  {% for pos in positions %}
+    {% set pos_candidates = candidates|selectattr('position_id', 'equalto', pos.id)|list %}
+    <div style="margin-bottom:18px;">
+      <div style="font-size:14px; font-weight:700; color:#1a3a6b; margin-bottom:8px;">
+        {{ pos.name }}
+        {% if pos.requires_running_mate %}<span class="badge badge-gold" style="margin-left:8px;">Requires Running Mate</span>{% endif %}
+        <span class="badge badge-blue" style="margin-left:6px;">{{ pos_candidates|length }} candidate(s)</span>
+      </div>
+      {% if pos_candidates %}
+        {% for c in pos_candidates %}
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 10px; background:#f8f9fa; border-radius:6px; margin-bottom:5px;">
+          {% if c.photo %}
+            <img src="{{ url_for('static', filename='uploads/' + c.photo) }}" class="avatar">
+          {% else %}
+            <div class="avatar-placeholder">{{ c.name[0] }}</div>
+          {% endif %}
+          <span style="font-size:13.5px; font-weight:500;">{{ c.name }}</span>
+          {% if c.department %}<span style="font-size:12px; color:#888;">· {{ c.department }}</span>{% endif %}
+          {% if c.running_mate %}<span class="badge badge-green" style="margin-left:6px;">+ {{ c.running_mate.name }}</span>{% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="font-size:13px; color:#aaa; padding:6px 10px;">No candidates yet</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

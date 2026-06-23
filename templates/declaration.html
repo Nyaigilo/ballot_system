@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% block title %}Declaration Forms{% endblock %}
+{% block content %}
+
+<style>
+@media print {
+  .no-print { display:none !important; }
+  body { background:#fff; }
+  .container { margin:0; padding:0; max-width:100%; }
+  .decl-page { page-break-after:always; border:none !important; box-shadow:none !important; }
+  .decl-page:last-child { page-break-after:auto; }
+  @page { size:A4 portrait; margin:15mm; }
+}
+.pos-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+.pos-tab { padding:9px 20px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; border:1.5px solid #1a3a6b; color:#1a3a6b; background:#fff; text-decoration:none; transition:all .15s; }
+.pos-tab:hover { background:#e8f0fe; }
+.pos-tab.active { background:#1a3a6b; color:#fff; }
+.decl-page { background:#fff; border:1px solid #ddd; border-radius:8px; margin:0 auto 32px; max-width:700px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.08); }
+.decl-header { padding:18px 32px 12px; border-bottom:3px solid #1a3a6b; }
+.decl-logos { display:flex; align-items:center; justify-content:space-between; }
+.decl-logos img { height:62px; width:62px; object-fit:contain; }
+.decl-htext { text-align:center; flex:1; padding:0 12px; }
+.dh-ministry { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#555; }
+.dh-dept { font-size:8.5px; color:#777; margin:1px 0; }
+.dh-school { font-size:13px; font-weight:700; color:#1a3a6b; text-transform:uppercase; letter-spacing:.8px; margin:3px 0; }
+.dh-contacts { font-size:8px; color:#888; }
+.dh-stripe { height:4px; background:repeating-linear-gradient(90deg,#1a3a6b 0 18px,#c9a84c 18px 36px); margin-top:10px; border-radius:2px; }
+.decl-body { padding:24px 36px; }
+.decl-title { font-size:16px; font-weight:700; color:#1a3a6b; text-align:center; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:4px; }
+.decl-subtitle { font-size:11px; color:#c9a84c; text-align:center; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:18px; }
+.decl-divider { border:none; border-top:2px solid #c9a84c; margin:0 auto 18px; width:80px; }
+.decl-candidate { display:flex; align-items:center; gap:14px; background:#f0f4ff; border:1.5px solid #1a3a6b; border-radius:8px; padding:12px 16px; margin-bottom:18px; }
+.decl-photo { width:56px; height:56px; border-radius:50%; object-fit:cover; border:2px solid #1a3a6b; flex-shrink:0; }
+.decl-photo-ph { width:56px; height:56px; border-radius:50%; background:#1a3a6b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; flex-shrink:0; }
+.decl-cname { font-size:15px; font-weight:700; color:#1a1a2e; }
+.decl-cdetail { font-size:11px; color:#888; margin-top:2px; }
+.decl-pos-badge { font-size:10px; font-weight:700; color:#fff; background:#1a3a6b; padding:3px 12px; border-radius:20px; margin-top:4px; display:inline-block; }
+.decl-text { font-size:12px; color:#333; line-height:1.9; margin-bottom:16px; text-align:justify; }
+.decl-text strong { color:#1a3a6b; }
+.witness-section { border:1px dashed #c9a84c; border-radius:6px; padding:14px 16px; margin-bottom:16px; }
+.witness-title { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#c9a84c; margin-bottom:12px; }
+.witness-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.wlabel { font-size:9px; text-transform:uppercase; letter-spacing:.8px; color:#aaa; margin-bottom:3px; }
+.wline { border-bottom:1px solid #bbb; height:22px; margin-bottom:6px; }
+.wname { font-size:9px; color:#aaa; text-align:center; }
+.seal-row { display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px; }
+.seal-box { width:80px; height:80px; border:1.5px dashed #ccc; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; color:#ccc; text-align:center; }
+.decl-footer { background:#f8f9fa; border-top:1px solid #e0e0e0; padding:8px 36px; text-align:center; }
+.decl-ref { font-size:8px; color:#aaa; letter-spacing:1px; }
+</style>
+
+<div class="no-print" style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+  <div>
+    <div class="page-title">Declaration Forms</div>
+    <div class="page-sub">Results declaration form per election position.</div>
+  </div>
+  {% if cert_list %}
+  <button class="btn btn-success" onclick="window.print()">🖨 Print All Declarations</button>
+  {% endif %}
+</div>
+
+{% if positions %}
+<div class="pos-tabs no-print">
+  <a href="{{ url_for('declaration') }}" class="pos-tab {{ 'active' if not selected_pos_id }}">All Positions</a>
+  {% for p in positions %}
+  <a href="{{ url_for('declaration', position_id=p.id) }}" class="pos-tab {{ 'active' if selected_pos_id == p.id }}">{{ p.name }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if cert_list %}
+  {% for item in cert_list %}
+  <div class="decl-page">
+    <div class="decl-header">
+      <div class="decl-logos">
+        <img src="{{ url_for('static', filename='kenya_logo.png') }}" alt="Kenya">
+        <div class="decl-htext">
+          <div class="dh-ministry">Ministry of Education</div>
+          <div class="dh-dept">State Department of Technical and Vocational Training</div>
+          <div class="dh-school">Suba South Technical and Vocational College</div>
+          <div class="dh-contacts">P.O Box 4-40307 Magunga – Kenya &nbsp;|&nbsp; subasouthtvc@gmail.com</div>
+        </div>
+        <img src="{{ url_for('static', filename='school_logo.jpeg') }}" alt="School">
+      </div>
+      <div class="dh-stripe"></div>
+    </div>
+
+    <div class="decl-body">
+      <div class="decl-title">Declaration of Election Results</div>
+      <div class="decl-subtitle">Student Leadership Elections {{ year }}/{{ year + 1 }}</div>
+      <hr class="decl-divider">
+
+      <div class="decl-candidate">
+        {% if item.candidate.photo %}
+          <img src="{{ url_for('static', filename='uploads/' + item.candidate.photo) }}" class="decl-photo">
+        {% else %}
+          <div class="decl-photo-ph">{{ item.candidate.name[0] }}</div>
+        {% endif %}
+        <div>
+          <div class="decl-cname">{{ item.candidate.name }}</div>
+          <div class="decl-cdetail">
+            {% if item.candidate.department %}{{ item.candidate.department }}{% endif %}
+            {% if item.candidate.year %} · {{ item.candidate.year }}{% endif %}
+          </div>
+          <div class="decl-pos-badge">{{ item.position.name }}</div>
+        </div>
+      </div>
+
+      <div class="decl-text">
+        I, the undersigned Presiding Officer of the Student Leadership Elections held at
+        <strong>Suba South Technical and Vocational College</strong> for the Academic Year
+        <strong>{{ year }}/{{ year + 1 }}</strong>, do hereby declare that having conducted
+        a free, fair and transparent election for the position of
+        <strong>{{ item.position.name }}</strong>, and having duly counted and verified all
+        valid ballot papers cast, the following candidate has been duly elected:
+      </div>
+
+      <div class="decl-text" style="background:#f0f4ff;border-left:4px solid #1a3a6b;padding:10px 14px;border-radius:0 6px 6px 0;">
+        <strong>Elected Candidate:</strong> {{ item.candidate.name }}<br>
+        <strong>Position:</strong> {{ item.position.name }}<br>
+        {% if item.candidate.running_mate %}
+        <strong>Running Mate:</strong> {{ item.candidate.running_mate.name }}<br>
+        {% endif %}
+        <strong>Academic Year:</strong> {{ year }}/{{ year + 1 }}
+      </div>
+
+      <div style="margin:16px 0;">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#1a3a6b;margin-bottom:8px;">Vote Tally</div>
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+          <thead>
+            <tr style="background:#1a3a6b;color:#fff;">
+              <th style="padding:7px 10px;text-align:left;">Candidate Name</th>
+              <th style="padding:7px 10px;text-align:center;">Votes Received</th>
+              <th style="padding:7px 10px;text-align:center;">Percentage</th>
+              <th style="padding:7px 10px;text-align:center;">Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#f0fff4;font-weight:700;">
+              <td style="padding:8px 10px;border-bottom:1px solid #e0e0e0;">{{ item.candidate.name }} ✓</td>
+              <td style="padding:8px 10px;border-bottom:1px solid #e0e0e0;text-align:center;">____________</td>
+              <td style="padding:8px 10px;border-bottom:1px solid #e0e0e0;text-align:center;">____________</td>
+              <td style="padding:8px 10px;border-bottom:1px solid #e0e0e0;text-align:center;">WINNER</td>
+            </tr>
+            {% for i in range(3) %}
+            <tr>
+              <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;">____________________________________________</td>
+              <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;text-align:center;">____________</td>
+              <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;text-align:center;">____________</td>
+              <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;text-align:center;">____________</td>
+            </tr>
+            {% endfor %}
+            <tr style="background:#f8f9fa;font-weight:700;">
+              <td style="padding:8px 10px;">Total Valid Votes</td>
+              <td style="padding:8px 10px;text-align:center;">____________</td>
+              <td style="padding:8px 10px;text-align:center;">100%</td>
+              <td style="padding:8px 10px;"></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="font-size:10px;color:#888;margin-top:6px;">
+          Spoilt Ballots: ____________ &nbsp;|&nbsp; Total Ballots Issued: ____________ &nbsp;|&nbsp; Registered Voters: ____________
+        </div>
+      </div>
+
+      <div class="witness-section">
+        <div class="witness-title">Witnessed By</div>
+        <div class="witness-grid">
+          <div class="witness-block">
+            <div class="wlabel">Presiding Officer Name</div>
+            <div class="wline"></div>
+            <div class="wlabel" style="margin-top:10px;">Signature</div>
+            <div class="wline"></div>
+            <div class="wname">Presiding Officer</div>
+          </div>
+          <div class="witness-block">
+            <div class="wlabel">Dean of Trainees Name</div>
+            <div class="wline"></div>
+            <div class="wlabel" style="margin-top:10px;">Signature</div>
+            <div class="wline"></div>
+            <div class="wname">Dean of Trainees</div>
+          </div>
+          <div class="witness-block" style="margin-top:14px;">
+            <div class="wlabel">Candidate / Agent Signature</div>
+            <div class="wline"></div>
+            <div class="wname">Winner / Agent</div>
+          </div>
+          <div class="witness-block" style="margin-top:14px;">
+            <div class="wlabel">Date &amp; Time of Declaration</div>
+            <div class="wline"></div>
+            <div class="wname">Date / Time</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="seal-row">
+        <div>
+          <div style="font-size:10px;color:#888;margin-bottom:4px;">Approved By</div>
+          <div style="border-bottom:1.5px solid #1a3a6b;width:180px;height:22px;margin-bottom:4px;"></div>
+          <div style="font-size:10px;font-weight:700;color:#1a1a2e;">The Principal</div>
+          <div style="font-size:9px;color:#888;">Suba South Technical and Vocational College</div>
+        </div>
+        <div class="seal-box">OFFICIAL<br>STAMP</div>
+      </div>
+    </div>
+
+    <div class="decl-footer">
+      <div class="decl-ref">REF: SSTVC/DOT/DECL/{{ year }} &nbsp;·&nbsp; Issued under the authority of Suba South Technical and Vocational College</div>
+    </div>
+  </div>
+  {% endfor %}
+
+{% else %}
+<div class="card" style="text-align:center;padding:48px;">
+  <div style="font-size:48px;margin-bottom:12px;">📋</div>
+  <div style="font-size:15px;color:#888;">No winners selected yet.</div>
+  <a href="{{ url_for('winners') }}" class="btn btn-primary" style="margin-top:16px;">Select Winners First</a>
+</div>
+{% endif %}
+
+{% endblock %}

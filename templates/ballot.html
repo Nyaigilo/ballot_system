@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% block title %}Ballot Preview{% endblock %}
+{% block content %}
+
+<style>
+/* ── SCREEN STYLES ── */
+.screen-only { }
+@media print { .no-print { display: none !important; } body { background:#fff; } .container { margin:0; padding:0; max-width:100%; } }
+
+/* TABS */
+.pos-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+.pos-tab {
+  padding:9px 20px; border-radius:6px; font-size:13px; font-weight:600;
+  cursor:pointer; border:1.5px solid #1a3a6b; color:#1a3a6b;
+  background:#fff; text-decoration:none; transition:all .15s;
+}
+.pos-tab:hover { background:#e8f0fe; }
+.pos-tab.active { background:#1a3a6b; color:#fff; }
+
+/* SINGLE BALLOT WRAPPER */
+.ballot-wrap { max-width:700px; margin:0 auto; }
+.ballot-print-bar {
+  display:flex; justify-content:flex-end; gap:10px;
+  margin-bottom:10px;
+}
+
+/* BALLOT PAPER */
+.ballot-paper {
+  background:#fff; border:2.5px solid #1a3a6b; border-radius:6px;
+  overflow:hidden; margin-bottom:32px;
+}
+.b-header { background:#1a3a6b; color:#fff; text-align:center; padding:18px 24px 14px; }
+.b-header .school { font-size:10px; letter-spacing:2px; text-transform:uppercase; opacity:.8; margin-bottom:4px; }
+.b-header h1 { font-size:17px; font-weight:700; margin:0 0 3px; }
+.b-header .sub { font-size:12px; opacity:.8; }
+.b-stripe { height:6px; background:repeating-linear-gradient(90deg,#f5a623 0 20px,#1a3a6b 20px 40px); }
+.b-serial { font-size:10px; text-align:right; color:#aaa; margin:8px 22px 0; font-style:italic; }
+.b-instructions {
+  font-size:12px; color:#444; border:1px dashed #bbb; border-radius:4px;
+  margin:12px 22px; padding:10px 14px; background:#fffbf0; line-height:1.65;
+}
+.b-pos-block { margin:4px 22px 20px; }
+.b-pos-title {
+  font-size:13px; font-weight:800; text-transform:uppercase;
+  letter-spacing:1.2px; color:#1a3a6b;
+  border-bottom:2.5px solid #1a3a6b; padding-bottom:7px; margin-bottom:14px;
+}
+
+/* CANDIDATE ROW */
+.b-candidate {
+  display:flex; align-items:center; gap:13px;
+  border:1px solid #d0d5dd; border-radius:6px;
+  padding:11px 14px; margin-bottom:9px; background:#fafbfc;
+}
+.b-num {
+  width:26px; height:26px; border-radius:50%; background:#e8ecf0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; color:#555; flex-shrink:0;
+}
+.b-photo { width:58px; height:58px; border-radius:50%; object-fit:cover; border:2px solid #1a3a6b; flex-shrink:0; }
+.b-photo-ph {
+  width:58px; height:58px; border-radius:50%; background:#1a3a6b;
+  color:#fff; display:flex; align-items:center; justify-content:center;
+  font-size:22px; font-weight:700; flex-shrink:0;
+}
+.b-info { flex:1; }
+.b-name { font-size:14.5px; font-weight:700; color:#1a1a2e; }
+.b-detail { font-size:12px; color:#888; margin-top:2px; }
+.b-motto { font-size:11.5px; color:#999; font-style:italic; margin-top:3px; }
+.b-tick { width:26px; height:26px; border:2.5px solid #1a3a6b; border-radius:3px; flex-shrink:0; }
+
+/* RUNNING MATE */
+.rm-strip {
+  display:flex; align-items:center; gap:10px;
+  background:#f0f4ff; border-radius:5px; padding:7px 11px; margin-top:8px;
+  border-left:4px solid #1a3a6b;
+}
+.rm-photo { width:34px; height:34px; border-radius:50%; object-fit:cover; border:1.5px solid #1a3a6b; flex-shrink:0; }
+.rm-photo-ph {
+  width:34px; height:34px; border-radius:50%; background:#1a3a6b;
+  color:#fff; display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:700; flex-shrink:0;
+}
+.rm-label { font-size:9px; color:#1a3a6b; font-weight:800; text-transform:uppercase; letter-spacing:.5px; }
+.rm-name { font-size:13px; font-weight:600; color:#1a1a2e; }
+.rm-dept { font-size:11px; color:#888; }
+
+/* FOOTER */
+.b-footer {
+  border-top:1px dashed #ccc; margin:6px 22px 0; padding:13px 0 18px;
+  display:grid; grid-template-columns:1fr 1fr; gap:18px;
+}
+.fl-label { font-size:9px; text-transform:uppercase; letter-spacing:1px; color:#aaa; margin-bottom:4px; }
+.fl-line { border-bottom:1.5px solid #ccc; height:24px; }
+
+.empty-ballot { text-align:center; color:#aaa; padding:40px; font-size:14px; }
+
+/* CSS print: each ballot on its own page */
+@media print {
+  .ballot-paper { page-break-after: always; border:2px solid #000 !important; box-shadow:none !important; border-radius:0 !important; margin-bottom:0 !important; }
+  .ballot-paper:last-child { page-break-after: auto; }
+}
+</style>
+
+<!-- HEADER -->
+<div class="no-print" style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
+  <div>
+    <div class="page-title">Ballot Papers</div>
+    <div class="page-sub">Each position is a separate ballot. Print individually or print all at once.</div>
+  </div>
+  {% if grouped %}
+  <button class="btn btn-success" onclick="window.print()">🖨 Print All Ballots</button>
+  {% endif %}
+</div>
+
+<!-- POSITION TABS -->
+{% if positions %}
+<div class="pos-tabs no-print">
+  <a href="{{ url_for('ballot') }}" class="pos-tab {{ 'active' if not selected_pos_id }}">All Positions</a>
+  {% for p in positions %}
+  <a href="{{ url_for('ballot', position_id=p.id) }}" class="pos-tab {{ 'active' if selected_pos_id == p.id }}">{{ p.name }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if grouped %}
+  {% for pos_id, block in grouped.items() %}
+
+  <!-- Per-ballot print button -->
+  <div class="ballot-wrap">
+    <div class="ballot-print-bar no-print">
+      <span style="font-size:13px; color:#666; align-self:center; font-weight:600;">{{ block.position.name }}</span>
+      <button class="btn btn-primary" onclick="printOne('bp-{{ pos_id }}', '{{ block.position.name }}')">🖨 Print This Ballot</button>
+    </div>
+
+    <div class="ballot-paper" id="bp-{{ pos_id }}">
+      <div class="b-header">
+        <div class="school">Republic of Kenya · TVET Authority</div>
+        <h1>Suba South Technical &amp; Vocational Training Centre</h1>
+        <div class="sub">Student Leadership Elections — Academic Year {{ year }}/{{ year + 1 }}</div>
+      </div>
+      <div class="b-stripe"></div>
+      <div class="b-serial">Ballot No: _______________ &nbsp;&nbsp; Position: {{ block.position.name }}</div>
+
+      <div class="b-instructions">
+        <strong>Instructions to the voter:</strong> Place a tick (✓) in the box to the right of your preferred candidate.
+        Mark <strong>one candidate only</strong>. A ballot with more than one tick will be declared <strong>SPOILT</strong>.
+        Do not write your name anywhere on this paper.
+      </div>
+
+      <div class="b-pos-block">
+        <div class="b-pos-title">{{ block.position.name }}</div>
+
+        {% if block.candidates %}
+          {% for c in block.candidates %}
+          <div class="b-candidate">
+            <div class="b-num">{{ loop.index }}</div>
+
+            {% if c.photo %}
+              <img src="{{ url_for('static', filename='uploads/' + c.photo) }}" class="b-photo">
+            {% else %}
+              <div class="b-photo-ph">{{ c.name[0] }}</div>
+            {% endif %}
+
+            <div class="b-info">
+              <div class="b-name">{{ c.name }}</div>
+              <div class="b-detail">
+                {% if c.department %}{{ c.department }}{% endif %}{% if c.year %} &nbsp;·&nbsp; {{ c.year }}{% endif %}
+              </div>
+              {% if c.motto %}<div class="b-motto">"{{ c.motto }}"</div>{% endif %}
+
+              {% if c.running_mate %}
+              <div class="rm-strip">
+                {% if c.running_mate.photo %}
+                  <img src="{{ url_for('static', filename='uploads/' + c.running_mate.photo) }}" class="rm-photo">
+                {% else %}
+                  <div class="rm-photo-ph">{{ c.running_mate.name[0] }}</div>
+                {% endif %}
+                <div>
+                  <div class="rm-label">Running Mate</div>
+                  <div class="rm-name">{{ c.running_mate.name }}</div>
+                  {% if c.running_mate.department %}<div class="rm-dept">{{ c.running_mate.department }}</div>{% endif %}
+                </div>
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="b-tick"></div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="font-size:13px;color:#aaa;padding:12px 0;">No candidates registered for this position yet.</div>
+        {% endif %}
+      </div>
+
+      <div class="b-footer">
+        <div>
+          <div class="fl-label">Presiding Officer Signature</div>
+          <div class="fl-line"></div>
+        </div>
+        <div>
+          <div class="fl-label">Official Stamp &amp; Date</div>
+          <div class="fl-line"></div>
+        </div>
+      </div>
+    </div><!-- /.ballot-paper -->
+  </div><!-- /.ballot-wrap -->
+
+  {% endfor %}
+
+{% else %}
+<div style="text-align:center;color:#aaa;padding:48px;font-size:14px;">
+  No positions or candidates found. <a href="{{ url_for('positions') }}" style="color:#1a3a6b;">Add positions first.</a>
+</div>
+{% endif %}
+
+<script>
+function printOne(id, title) {
+  const el = document.getElementById(id);
+  const styles = `
+    body { font-family:'Segoe UI',Arial,sans-serif; margin:24px; background:#fff; }
+    .ballot-paper { border:2px solid #1a3a6b; border-radius:6px; overflow:hidden; max-width:660px; margin:auto; }
+    .b-header { background:#1a3a6b; color:#fff; text-align:center; padding:18px 24px 14px; }
+    .b-header .school { font-size:10px; letter-spacing:2px; text-transform:uppercase; opacity:.8; margin-bottom:4px; }
+    .b-header h1 { font-size:17px; font-weight:700; margin:0 0 3px; }
+    .b-header .sub { font-size:12px; opacity:.8; }
+    .b-stripe { height:6px; background:repeating-linear-gradient(90deg,#f5a623 0 20px,#1a3a6b 20px 40px); }
+    .b-serial { font-size:10px; text-align:right; color:#aaa; margin:8px 22px 0; font-style:italic; }
+    .b-instructions { font-size:12px; color:#444; border:1px dashed #bbb; border-radius:4px; margin:12px 22px; padding:10px 14px; background:#fffbf0; line-height:1.65; }
+    .b-pos-block { margin:4px 22px 20px; }
+    .b-pos-title { font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; color:#1a3a6b; border-bottom:2.5px solid #1a3a6b; padding-bottom:7px; margin-bottom:14px; }
+    .b-candidate { display:flex; align-items:center; gap:13px; border:1px solid #d0d5dd; border-radius:6px; padding:11px 14px; margin-bottom:9px; background:#fafbfc; }
+    .b-num { width:26px; height:26px; border-radius:50%; background:#e8ecf0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#555; flex-shrink:0; }
+    .b-photo { width:58px; height:58px; border-radius:50%; object-fit:cover; border:2px solid #1a3a6b; flex-shrink:0; }
+    .b-photo-ph { width:58px; height:58px; border-radius:50%; background:#1a3a6b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; flex-shrink:0; }
+    .b-info { flex:1; }
+    .b-name { font-size:14.5px; font-weight:700; color:#1a1a2e; }
+    .b-detail { font-size:12px; color:#888; margin-top:2px; }
+    .b-motto { font-size:11.5px; color:#999; font-style:italic; margin-top:3px; }
+    .b-tick { width:26px; height:26px; border:2.5px solid #1a3a6b; border-radius:3px; flex-shrink:0; }
+    .rm-strip { display:flex; align-items:center; gap:10px; background:#f0f4ff; border-radius:5px; padding:7px 11px; margin-top:8px; border-left:4px solid #1a3a6b; }
+    .rm-photo { width:34px; height:34px; border-radius:50%; object-fit:cover; border:1.5px solid #1a3a6b; flex-shrink:0; }
+    .rm-photo-ph { width:34px; height:34px; border-radius:50%; background:#1a3a6b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
+    .rm-label { font-size:9px; color:#1a3a6b; font-weight:800; text-transform:uppercase; }
+    .rm-name { font-size:13px; font-weight:600; color:#1a1a2e; }
+    .rm-dept { font-size:11px; color:#888; }
+    .b-footer { border-top:1px dashed #ccc; margin:6px 22px 0; padding:13px 0 18px; display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .fl-label { font-size:9px; text-transform:uppercase; letter-spacing:1px; color:#aaa; margin-bottom:4px; }
+    .fl-line { border-bottom:1.5px solid #ccc; height:24px; }
+  `;
+  const win = window.open('', '_blank', 'width=820,height=750');
+  win.document.write(`<!DOCTYPE html><html><head><title>${title} — Ballot</title><style>${styles}</style></head><body><div class="ballot-paper">${el.innerHTML}</div></body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => { win.print(); win.close(); }, 450);
+}
+</script>
+
+{% endblock %}
